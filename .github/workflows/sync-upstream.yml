@@ -1,0 +1,48 @@
+name: Sync from kernel.org stable
+
+on:
+  schedule:
+    - cron: '37 3 * * 1' # Mondays 03:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the stable branches and new tags
+  actions: write  # keep this scheduled workflow enabled
+
+concurrency:
+  group: mirror-sync
+  cancel-in-progress: false
+
+env:
+  # Mirrored stable branches and tag globs (space-separated). Add the next
+  # stable series here when Edge OS moves to it, e.g. "linux-6.18.y linux-7.1.y".
+  MIRROR_BRANCHES: linux-6.18.y
+  MIRROR_TAG_PATTERNS: v6.18*
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mirror-sync
+          sparse-checkout: scripts
+
+      - name: Sync stable branches and release tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/sync-upstream.sh "$RUNNER_TEMP/mirror.git" \
+            "https://github.com/${GITHUB_REPOSITORY}.git" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git \
+            https://github.com/gregkh/linux.git
+
+      # GitHub disables scheduled workflows after 60 days without repository
+      # activity. Re-enabling it on every run keeps the schedule alive.
+      - name: Keep schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/sync-upstream.yml/enable"
