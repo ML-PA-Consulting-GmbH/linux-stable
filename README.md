@@ -9,8 +9,8 @@ already on GitHub and the sync only adds the stable commits.
 
 | Branch / refs | Content |
 |---|---|
-| `linux-6.18.y` | Stable branch, unmodified |
-| tags `v6.18*` (e.g. `v6.18.67`) | Release tags, unmodified |
+| `linux-6.18.y`, `linux-7.3.y` | Stable branches, unmodified |
+| tags `v6.18*`, `v7.3*` (e.g. `v6.18.67`) | Release tags, unmodified |
 | `master` | Mainline at the time of the fork (not synced, not used) |
 | `mirror-sync` (default) | This README and the sync workflow only |
 

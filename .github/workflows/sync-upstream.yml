@@ -16,8 +16,8 @@ concurrency:
 env:
   # Mirrored stable branches and tag globs (space-separated). Add the next
   # stable series here when Edge OS moves to it, e.g. "linux-6.18.y linux-7.1.y".
-  MIRROR_BRANCHES: linux-6.18.y
-  MIRROR_TAG_PATTERNS: v6.18*
+  MIRROR_BRANCHES: linux-6.18.y linux-7.3.y
+  MIRROR_TAG_PATTERNS: v6.18* v7.3*
 
 jobs:
   sync:
